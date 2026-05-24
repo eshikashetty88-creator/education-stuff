@@ -133,4 +133,3 @@ if st.button("Generate Audio"):
 
         st.success("Audio generated successfully")
         st.audio(audio_bytes, format="audio/mp3")
-        def generate_full_pdf():

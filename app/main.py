@@ -11,7 +11,7 @@ from pypdf import PdfReader
 from utils import clean_text
 import json
 from datetime import datetime
-from io import BytesIOss
+from io import BytesIO
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak

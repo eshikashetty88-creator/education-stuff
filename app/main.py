@@ -14,8 +14,7 @@ import json
 from datetime import datetime
 from io import BytesIO
 from gtts import gTTS
-gTTS = None
-
+import tempfile
 # -------------------------
 # PDF TEXT EXTRACTION
 # -------------------------
@@ -127,9 +126,6 @@ if st.button("Generate Audio"):
         try:
             # Extract text
             extracted_text = extract_text_from_pdf(audio_file_input)
-
-            # DEBUG
-            st.write("RAW OUTPUT:", extracted_text)
 
             # Check text
             if extracted_text is None or extracted_text.strip() == "":

@@ -4,7 +4,6 @@ import pypdf
 import random
 import os 
 import docx 
-import reportlab
 from generator import generate_flashcards
 from parser import extract_text_from_pdf
 st.title("education content generator")

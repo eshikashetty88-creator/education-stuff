@@ -11,15 +11,12 @@ from pypdf import PdfReader
 from utils import clean_text
 import json
 from datetime import datetime
-from io import BytesIO
+from io import BytesIOss
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
-
-try:
-    from gtts import gTTS
-except ImportError:
-    gTTS = None
+from gtts import gTTS
+gTTS = None
 
 # -------------------------
 # PDF TEXT EXTRACTION

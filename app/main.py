@@ -12,9 +12,6 @@ from utils import clean_text
 import json
 from datetime import datetime
 from io import BytesIO
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 from gtts import gTTS
 gTTS = None
 
@@ -137,8 +134,6 @@ if st.button("Generate Audio"):
         st.success("Audio generated successfully")
         st.audio(audio_bytes, format="audio/mp3")
         def generate_full_pdf():
-            doc = SimpleDocTemplate( pagesize=A4)
-    styles = getSampleStyleSheet()
     story = []
 
     # =========================

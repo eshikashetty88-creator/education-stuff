@@ -31,7 +31,7 @@ Text:
     )
 
 import random
-from turtle import st
+import streamlit as st
 
 # -------------------------------
 # QUIZ GENERATOR

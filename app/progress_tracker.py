@@ -1,6 +1,6 @@
 import json
 import os
-from turtle import st
+from streamlit import st
 
 FILE = "progress.json"
 

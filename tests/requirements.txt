@@ -1,6 +1,0 @@
-streamlit
-pypdf
-python-docx
-gTTS
-PyPDF2
-openai

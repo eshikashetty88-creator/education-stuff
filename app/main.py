@@ -126,7 +126,7 @@ if st.button("Generate Audio"):
             st.error("No text found to generate audio")
         else:
             tts = gTTS(text=extracted_text, lang="en")
-            
+            tts.save("audio_summary.mp3")
             audio_bytes = io.BytesIO()
             tts.write_to_fp(audio_bytes)
             audio_bytes.seek(0)

@@ -1,8 +1,8 @@
 streamlit
 pypdf
-python-docx
 gTTS
 PyPDF2
 openai
 python-dotenv
 reportlab
+langchain

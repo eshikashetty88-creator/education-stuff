@@ -1,4 +1,5 @@
 import io
+import tempfile
 import streamlit as st
 import pypdf
 import random
@@ -111,24 +112,50 @@ if st.button("Generate Flashcards"):
                 st.write("**A:**", card["answer"])
 # -------- AUDIO SECTION --------
 st.header("🔊 Audio Summary")
-
 audio_file_input = st.file_uploader(
     "Upload PDF, txt, or docx for Audio",
     type=["pdf", "txt", "docx"],
-    key="audio_upload"
+    key="audio"
 )
-if st.button("Generate Audio"):
-    if audio_file_input is None:
-        st.error("Please upload a file to generate audio")
-    else:
-        extracted_text = extract_text_from_pdf(audio_file_input)
-        if extracted_text.strip() == "":
-            st.error("No text found to generate audio")
-        else:
-            tts = gTTS(text=extracted_text, lang="en")
-            tts.save("audio_summary.mp3")
-            audio_bytes = io.BytesIO()
-            audio_bytes.seek(0)
 
-        st.success("Audio generated successfully")
-        st.audio(audio_bytes, format="audio/mp3")
+if st.button("Generate Audio"):
+
+    if audio_file_input is None:
+        st.error("Please upload a file")
+
+    else:
+        try:
+            # Extract text
+            extracted_text = extract_text_from_pdf(audio_file_input)
+
+            # DEBUG
+            st.write("RAW OUTPUT:", extracted_text)
+
+            # Check text
+            if extracted_text is None or extracted_text.strip() == "":
+                st.error("No text found in file")
+
+            else:
+                # Limit long text
+                extracted_text = extracted_text[:3000]
+
+                # Generate speech
+                tts = gTTS(text=str(extracted_text), lang='en')
+
+                # Save temporary mp3
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as fp:
+                    temp_path = fp.name
+
+                tts.save(temp_path)
+
+                # Read audio correctly
+                with open(temp_path, "rb") as audio_file:
+                    audio_bytes = audio_file.read()
+
+                st.success("Audio generated successfully!")
+
+                # Play audio
+                st.audio(audio_bytes, format="audio/mp3")
+
+        except Exception as e:
+            st.error(f"Error: {e}")

@@ -5,3 +5,4 @@ gTTS
 PyPDF2
 openai
 python-dotenv
+reportlab

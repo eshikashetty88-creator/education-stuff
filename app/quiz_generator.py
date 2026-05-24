@@ -1,134 +1,68 @@
-def generate_quiz(text):
-    from app.quiz_generator import generate_quiz
-    return [
-        {
-            "question": f"What is the main idea of: {text[:50]}?",
-            "options": {
-                "A": "It describes a key concept from the text",
-                "B": "It talks about an unrelated topic",
-                "C": "It is a random statement",
-                "D": "It is not mentioned in the text"
-            },
-            "answer": "A"
-        },
-        {
-            "question": "What is the main purpose of the text?",
-            "options": {
-                "A": "To entertain",
-                "B": "To inform about a concept",
-                "C": "To confuse readers",
-                "D": "To advertise something"
-            },
-            "answer": "B"
-        },
-        {
-            "question": "Which of the following is a key point discussed?",
-            "options": {
-                "A": "A detail from the text",
-                "B": "An unrelated idea",
-                "C": "A fictional story",
-                "D": "A random guess"
-            },
-            "answer": "A"
-        },
-        {
-            "question": "Why is this concept important?",
-            "options": {
-                "A": "It has no importance",
-                "B": "It helps understand the topic better",
-                "C": "It is only for fun",
-                "D": "It is unrelated"
-            },
-            "answer": "B"
-        },
-        {
-            "question": "How can this be applied in real life?",
-            "options": {
-                "A": "It cannot be applied",
-                "B": "It is only theoretical",
-                "C": "It can be used in practical situations",
-                "D": "It is useless"
-            },
-            "answer": "C"
-        }
-    ]
 import random
 
-# ---------------------------------
-# QUIZ GENERATOR (PDF BASED)
-# ---------------------------------
-
-def generate_quiz(text, quiz_type="MCQ", level="Easy"):
-    """
-    Generates quiz questions from PDF text.
-    Returns a LIST (never None).
-    """
-
-    if not text or len(text.strip()) < 50:
-        return []
-
-    sentences = [
-        s.strip()
-        for s in text.replace("\n", " ").split(".")
-        if len(s.strip()) > 40
-    ]
-
-    if not sentences:
-        return []
-
-    # number of questions based on difficulty
-    if level == "Easy":
-        count = 3
-    elif level == "Medium":
-        count = 5
-    else:
-        count = 7
-
-    selected = random.sample(sentences, min(count, len(sentences)))
+from streamlit import text
+def generate_quiz(text, num_questions=5):
+    sentences = text.split(".")
+    sentences = [s.strip() for s in sentences if len(s.strip()) > 40]
 
     quiz = []
 
-    for sent in selected:
+    for i in range(min(num_questions, len(sentences))):
+        sentence = sentences[i]
+        words = sentence.split()
+
+        # pick meaningful word (not very small)
+        valid_words = [w for w in words if len(w) > 4]
+
+        if not valid_words:
+            continue
+
+        answer = random.choice(valid_words)
+        question_text = sentence.replace(answer, "_____")
+
+        # create options
+        options = random.sample(valid_words, min(3, len(valid_words)))
+        if answer not in options:
+            options.append(answer)
+
+        random.shuffle(options)
+
         quiz.append({
-            "question": f"What does the following statement describe?\n\n{sent}",
-            "options": [
-                "Artificial Intelligence concept",
-                "Computer hardware process",
-                "Networking protocol",
-                "Operating system function"
-            ],
-            "answer": "Artificial Intelligence concept"
+            "question": question_text,
+            "options": options,
+            "answer": answer
         })
 
     return quiz
 
+if __name__ == "__main__":
+    sample_text = "Data science is an interdisciplinary field that uses scientific methods to extract knowledge from data. It combines statistics, computer science, and domain expertise."
+    
+    quiz = generate_quiz(sample_text)
 
-# ---------------------------------
-# FLASHCARD GENERATOR
-# ---------------------------------
+    for q in quiz:
+        print(q)
 
-def generate_flashcards(text):
-    """
-    Generates flashcards from PDF text.
-    Returns a LIST (never None).
-    """
-    if not text or len(text.strip()) < 50:
-        return []
+    prompt = f"""
+Generate 5 multiple choice questions from the text below.
 
-    keywords = ["Artificial Intelligence", "Machine Learning", "Neural Network", "Deep Learning"]
-    flashcards = []
+Return ONLY valid JSON in this exact format:
 
-    for key in keywords:
-        if key.lower() in text.lower():
-            flashcards.append({
-                "term": key,
-                "definition": f"{key} is an important concept in AI used for intelligent systems."
-            })
+[
+  {{
+    "question": "Question here",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "answer": "Correct option exactly as written above"
+  }}
+]
 
-    if not flashcards:
-        flashcards.append({
-            "term": "Artificial Intelligence",
-            "definition": "Artificial Intelligence enables machines to simulate human intelligence."
-        })
+Rules:
+- Exactly 4 options
+- Answer must match one option EXACTLY
+- No explanations
+- No extra text
+- Output must be valid JSON only
 
-    return flashcards
+Text:
+{text}
+"""

@@ -1,20 +1,15 @@
-from pypdf import PdfReader
-import docx
+import PyPDF2
 
-def load_pdf(uploaded_file):
-    text = ""
+def load_document(file):
 
-    if uploaded_file.name.endswith(".pdf"):
-        reader = PdfReader(uploaded_file)
-        for page in reader.pages:
-            text += page.extract_text()
+    if file.type == "application/pdf":
+        pdf_reader = PyPDF2.PdfReader(file)
+        text = ""
 
-    elif uploaded_file.name.endswith(".txt"):
-        text = uploaded_file.read().decode("utf-8")
+        for page in pdf_reader.pages:
+            text += page.extract_text() or ""
 
-    elif uploaded_file.name.endswith(".docx"):
-        doc = docx.Document(uploaded_file)
-        for para in doc.paragraphs:
-            text += para.text + "\n"
-    
-    return text
+        return text
+
+    else:
+        return file.read().decode("utf-8", errors="ignore")

@@ -1,12 +1,20 @@
-def generate_flashcards(text):
-    flashcards = []
+def generate_flashcards(text, client):
+    prompt = f"""
+    Create flashcards from this text:
+    {text}
 
-    sentences = text.split(".")
-    for s in sentences[:5]:
-        if len(s.strip()) > 20:
-            flashcards.append({
-                "question": "What does this mean?",
-                "answer": s.strip()
-            })
+    Return ONLY JSON:
+    [
+      {{
+        "question": "...",
+        "answer": "..."
+      }}
+    ]
+    """
 
-    return flashcards
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": prompt}]
+    )
+
+    return response.choices[0].message.content
